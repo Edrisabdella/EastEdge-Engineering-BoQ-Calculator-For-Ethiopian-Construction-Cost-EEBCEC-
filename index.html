@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EastEdge Engineering BoQ CALCULATOR - Ethiopian Construction Cost</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+
+    <style>
+        /* ===== RESET & BASE ===== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        :root {
+            --primary: #0a2f5e;
+            --primary-light: #1a4a7a;
+            --primary-dark: #051d3a;
+            --accent: #d4a843;
+            --accent-light: #e8c86a;
+            --accent-glow: rgba(212, 168, 67, 0.3);
+            --bg: #f0f3f8;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 12px 40px rgba(10, 47, 94, 0.12);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', -apple-system, system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+        button {
+            cursor: pointer;
+            font-family: inherit;
+            border: none;
+            outline: none;
+            background: none;
+        }
+        input,
+        select {
+            font-family: inherit;
+            outline: none;
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 10px;
+        }
+
+        /* ===== HEADER ===== */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, var(--primary-light) 100%);
+            padding: 14px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(10, 47, 94, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 3px solid var(--accent);
+        }
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .header-brand img {
+            height: 48px;
+            width: 48px;
+            object-fit: contain;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 4px;
+        }
+        .header-brand h1 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+        .header-brand h1 span {
+            color: var(--accent);
+        }
+        .header-brand .sub {
+            font-size: 0.65rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.7);
+            letter-spacing: 0.3px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .header-actions .badge {
+            background: rgba(212, 168, 67, 0.2);
+            color: var(--accent-light);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border: 1px solid rgba(212, 168, 67, 0.3);
+            letter-spacing: 0.3px;
+        }
+        .header-actions .badge i {
+            margin-right: 6px;
+        }
+        .header-actions .contact-btn {
+            background: var(--accent);
+            color: var(--primary-dark);
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+        .header-actions .contact-btn:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        .header-actions .contact-btn i {
+            font-size: 0.85rem;
+        }
+
+        /* ===== LAYOUT ===== */
+        .app-layout {
+            display: flex;
+            gap: 0;
+            min-height: calc(100vh - 80px);
+            position: relative;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 280px;
+            background: var(--card);
+            border-right: 1px solid var(--border);
+            padding: 20px 0;
+            overflow-y: auto;
+            flex-shrink: 0;
+            height: calc(100vh - 80px);
+            position: sticky;
+            top: 80px;
+            transition: var(--transition);
+        }
+        .sidebar::-webkit-scrollbar {
+            width: 3px;
+        }
+        .sidebar-category {
+            padding: 0 16px;
+            margin-bottom: 4px;
+        }
+        .sidebar-category .cat-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            transition: var(--transition);
+            text-align: left;
+            position: relative;
+        }
+        .sidebar-category .cat-btn:hover {
+            background: var(--bg);
+            color: var(--text);
+        }
+        .sidebar-category .cat-btn.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(10, 47, 94, 0.25);
+        }
+        .sidebar-category .cat-btn.active i {
+            color: var(--accent);
+        }
+        .sidebar-category .cat-btn i {
+            width: 22px;
+            font-size: 1rem;
+            color: var(--primary-light);
+            transition: var(--transition);
+        }
+        .sidebar-category .cat-btn .count {
+            margin-left: auto;
+            background: rgba(0, 0, 0, 0.06);
+            padding: 0 10px;
+            border-radius: 12px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .sidebar-category .cat-btn.active .count {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            margin-top: 12px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+        .sidebar-footer .dev {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            padding: 24px 28px;
+            overflow-y: auto;
+            height: calc(100vh - 80px);
+            background: var(--bg);
+        }
+        .main-content .page-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .main-content .page-title i {
+            color: var(--accent);
+        }
+        .main-content .page-sub {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+
+        /* ===== ITEMS GRID ===== */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+        .item-card {
+            background: var(--card);
+            border-radius: var(--radius-sm);
+            padding: 16px 18px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+        .item-card:hover {
+            border-color: var(--primary-light);
+            box-shadow: 0 6px 20px rgba(10, 47, 94, 0.08);
+            transform: translateY(-2px);
+        }
+        .item-card .item-desc {
+            font-weight: 500;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: var(--text);
+        }
+        .item-card .item-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .item-card .item-meta .unit {
+            background: var(--bg);
+            padding: 2px 12px;
+            border-radius: 12px;
+            font-weight: 500;
+            font-size: 0.7rem;
+        }
+        .item-card .item-price {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+        .item-card .item-price span {
+            font-weight: 400;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        .item-card .item-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 4px;
+        }
+        .item-card .item-actions input {
+            width: 70px;
+            padding: 6px 8px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-align: center;
+            background: var(--bg);
+            transition: var(--transition);
+        }
+        .item-card .item-actions input:focus {
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(10, 47, 94, 0.1);
+        }
+        .item-card .item-actions .add-btn {
+            background: var(--primary);
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+            justify-content: center;
+        }
+        .item-card .item-actions .add-btn:hover {
+            background: var(--primary-light);
+            transform: scale(1.02);
+        }
+        .item-card .item-actions .add-btn.added {
+            background: #10b981;
+        }
+        .item-card .item-actions .add-btn i {
+            font-size: 0.75rem;
+        }
+
+        /* ===== CART / SUMMARY PANEL ===== */
+        .cart-panel {
+            width: 340px;
+            background: var(--card);
+            border-left: 1px solid var(--border);
+            padding: 20px 18px;
+            overflow-y: auto;
+            height: calc(100vh - 80px);
+            position: sticky;
+            top: 80px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+        .cart-panel::-webkit-scrollbar {
+            width: 3px;
+        }
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 16px;
+        }
+        .cart-header h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .cart-header h3 i {
+            color: var(--accent);
+        }
+        .cart-header .clear-btn {
+            color: #ef4444;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: rgba(239, 68, 68, 0.08);
+            transition: var(--transition);
+        }
+        .cart-header .clear-btn:hover {
+            background: rgba(239, 68, 68, 0.18);
+        }
+        .cart-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 16px;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.8rem;
+            gap: 8px;
+        }
+        .cart-item .ci-desc {
+            flex: 1;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+        .cart-item .ci-qty {
+            font-weight: 600;
+            color: var(--primary);
+            min-width: 30px;
+            text-align: center;
+        }
+        .cart-item .ci-price {
+            font-weight: 600;
+            color: var(--text);
+            min-width: 70px;
+            text-align: right;
+        }
+        .cart-item .ci-remove {
+            color: #ef4444;
+            background: none;
+            border: none;
+            font-size: 0.9rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+        .cart-item .ci-remove:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+        .cart-empty {
+            color: var(--text-muted);
+            text-align: center;
+            padding: 30px 0;
+            font-size: 0.9rem;
+        }
+        .cart-empty i {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 10px;
+            color: var(--border);
+        }
+        .cart-total {
+            border-top: 2px solid var(--border);
+            padding-top: 16px;
+            margin-top: 4px;
+        }
+        .cart-total .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .cart-total .total-row .amount {
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+        .cart-total .sub-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            padding: 4px 0;
+        }
+        .cart-total .grand-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: 800;
+            padding: 8px 0 4px;
+            border-top: 1px dashed var(--border);
+            margin-top: 8px;
+        }
+        .cart-total .grand-total .amount {
+            color: var(--accent);
+        }
+        .cart-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .cart-actions .btn-primary {
+            flex: 1;
+            background: var(--primary);
+            color: #fff;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .cart-actions .btn-primary:hover {
+            background: var(--primary-light);
+            transform: scale(1.01);
+        }
+        .cart-actions .btn-secondary {
+            flex: 1;
+            background: var(--bg);
+            color: var(--text);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            border: 1px solid var(--border);
+        }
+        .cart-actions .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        /* ===== TOAST ===== */
+        .toast-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 360px;
+        }
+        .toast {
+            background: var(--primary-dark);
+            color: #fff;
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideUp 0.35s ease;
+            border-left: 4px solid var(--accent);
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+        .toast.success {
+            border-left-color: #10b981;
+        }
+        .toast i {
+            font-size: 1.2rem;
+            color: var(--accent);
+        }
+        .toast.success i {
+            color: #10b981;
+        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(6px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .modal-box {
+            background: var(--card);
+            border-radius: var(--radius);
+            max-width: 700px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 30px 32px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            transform: scale(0.95);
+            transition: var(--transition);
+        }
+        .modal-overlay.open .modal-box {
+            transform: scale(1);
+        }
+        .modal-box .modal-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .modal-box .modal-title i {
+            color: var(--accent);
+        }
+        .modal-box .close-modal {
+            float: right;
+            font-size: 1.4rem;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+        .modal-box .close-modal:hover {
+            color: #ef4444;
+            transform: rotate(90deg);
+        }
+        .modal-box .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+        .modal-box .summary-item .si-qty {
+            font-weight: 600;
+            color: var(--primary);
+            margin: 0 8px;
+        }
+        .modal-box .summary-total {
+            font-weight: 700;
+            font-size: 1.2rem;
+            text-align: right;
+            padding-top: 12px;
+            border-top: 2px solid var(--primary);
+            margin-top: 12px;
+        }
+        .modal-box .summary-total .amount {
+            color: var(--accent);
+            font-size: 1.5rem;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1200px) {
+            .cart-panel {
+                width: 300px;
+            }
+        }
+        @media (max-width: 992px) {
+            .app-layout {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                top: 0;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                padding: 10px 0;
+                max-height: 220px;
+                overflow-y: auto;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 4px;
+                padding: 12px 16px;
+            }
+            .sidebar-category {
+                padding: 0;
+                margin: 0;
+            }
+            .sidebar-category .cat-btn {
+                padding: 6px 14px;
+                font-size: 0.75rem;
+                white-space: nowrap;
+            }
+            .sidebar-category .cat-btn .count {
+                display: none;
+            }
+            .main-content {
+                height: auto;
+                padding: 16px;
+            }
+            .cart-panel {
+                width: 100%;
+                height: auto;
+                max-height: 400px;
+                position: relative;
+                top: 0;
+                border-left: none;
+                border-top: 1px solid var(--border);
+                padding: 16px;
+            }
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+            .header-brand h1 {
+                font-size: 1rem;
+            }
+            .header-brand img {
+                height: 38px;
+                width: 38px;
+            }
+            .header-actions .badge {
+                display: none;
+            }
+        }
+        @media (max-width: 480px) {
+            .app-header {
+                padding: 10px 14px;
+            }
+            .header-brand h1 {
+                font-size: 0.85rem;
+            }
+            .header-brand .sub {
+                font-size: 0.55rem;
+            }
+            .header-actions .contact-btn {
+                padding: 4px 12px;
+                font-size: 0.65rem;
+            }
+            .main-content {
+                padding: 12px;
+            }
+            .main-content .page-title {
+                font-size: 1.2rem;
+            }
+            .item-card {
+                padding: 12px 14px;
+            }
+            .modal-box {
+                padding: 20px 16px;
+            }
+        }
+
+        /* ===== UTILITY ===== */
+        .text-accent {
+            color: var(--accent);
+        }
+        .text-primary {
+            color: var(--primary);
+        }
+        .fw-700 {
+            font-weight: 700;
+        }
+        .gap-1 {
+            gap: 6px;
+        }
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .mt-1 {
+            margin-top: 8px;
+        }
+        .mb-1 {
+            margin-bottom: 8px;
+        }
+        .w-full {
+            width: 100%;
+        }
+
+        /* ===== PRINT HIDE ===== */
+        @media print {
+            .sidebar,
+            .cart-panel,
+            .app-header .header-actions,
+            .item-card .item-actions {
+                display: none !important;
+            }
+            .app-layout {
+                display: block !important;
+            }
+            .main-content {
+                height: auto !important;
+                padding: 20px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header class="app-header">
+        <div class="header-brand">
+            <img src="https://i.ibb.co/d0R8m7hd/MY-BEST-LOGO-FOR-BOQ-CALCULATOR-APP.png" alt="EastEdge Logo" />
+            <div>
+                <h1>EastEdge <span>BoQ</span> CALCULATOR</h1>
+                <div class="sub">Ethiopian Construction Cost &bull; v2.0 &bull; Aug 2026</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <span class="badge"><i class="fas fa-ethiopian-birr"></i> Direct Cost Only</span>
+            <a href="#" class="contact-btn" id="contactTrigger">
+                <i class="fas fa-headset"></i> Contact
+            </a>
+        </div>
+    </header>
+
+    <!-- ===== LAYOUT ===== -->
+    <div class="app-layout">
+
+        <!-- ===== SIDEBAR ===== -->
+        <nav class="sidebar" id="sidebar"></nav>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <main class="main-content" id="mainContent">
+            <div class="page-title">
+                <i class="fas fa-hard-hat"></i> <span id="categoryTitle">Demolition Works</span>
+            </div>
+            <div class="page-sub" id="categorySub">Select items and enter quantities to build your BOQ estimate.</div>
+            <div class="items-grid" id="itemsGrid"></div>
+        </main>
+
+        <!-- ===== CART PANEL ===== -->
+        <aside class="cart-panel" id="cartPanel">
+            <div class="cart-header">
+                <h3><i class="fas fa-shopping-cart"></i> BOQ Summary</h3>
+                <button class="clear-btn" id="clearCart"><i class="fas fa-trash-alt"></i> Clear</button>
+            </div>
+            <div class="cart-list" id="cartList">
+                <div class="cart-empty">
+                    <i class="fas fa-box-open"></i>
+                    No items added yet.<br />Select items from the list.
+                </div>
+            </div>
+            <div class="cart-total" id="cartTotal">
+                <div class="sub-total"><span>Items</span><span id="itemCount">0</span></div>
+                <div class="total-row"><span>Total Direct Cost</span><span class="amount" id="cartTotalAmount">0.00</span></div>
+                <div class="grand-total"><span>Grand Total (incl. 15% VAT)</span><span class="amount" id="cartGrandTotal">0.00</span></div>
+                <div class="cart-actions">
+                    <button class="btn-primary" id="viewSummary"><i class="fas fa-file-invoice"></i> Summary</button>
+                    <button class="btn-secondary" id="exportCSV"><i class="fas fa-download"></i> CSV</button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ===== TOAST CONTAINER ===== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ===== MODAL ===== -->
+    <div class="modal-overlay" id="summaryModal">
+        <div class="modal-box">
+            <button class="close-modal" id="closeModal">&times;</button>
+            <div class="modal-title"><i class="fas fa-file-invoice"></i> BOQ Summary</div>
+            <div id="modalBody"></div>
+            <div class="summary-total">
+                Total Direct Cost: <span class="amount" id="modalTotal">0.00</span> ETB
+            </div>
+            <div style="margin-top:8px;text-align:right;font-size:0.8rem;color:var(--text-muted);">
+                <i class="fas fa-ethiopian-birr"></i> VAT 15% included: <span id="modalVat">0.00</span>
+            </div>
+            <div style="margin-top:4px;text-align:right;font-size:0.9rem;font-weight:700;color:var(--accent);">
+                Grand Total: <span id="modalGrand">0.00</span> ETB
+            </div>
+            <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn-primary" id="printSummary" style="flex:1;background:var(--primary);color:#fff;padding:10px;border-radius:var(--radius-sm);font-weight:700;">
+                    <i class="fas fa-print"></i> Print
+                </button>
+                <button class="btn-secondary" id="closeModalBtn" style="flex:1;background:var(--bg);border:1px solid var(--border);padding:10px;border-radius:var(--radius-sm);font-weight:600;">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== CONTACT MODAL ===== -->
+    <div class="modal-overlay" id="contactModal">
+        <div class="modal-box" style="max-width:500px;">
+            <button class="close-modal" id="closeContactModal">&times;</button>
+            <div class="modal-title"><i class="fas fa-address-card"></i> Contact &amp; Payment</div>
+            <div style="font-size:0.9rem;line-height:1.8;">
+                <p><strong><i class="fas fa-user text-accent"></i> Designed &amp; Developed by:</strong> Eng. Edris Abdella</p>
+                <p><strong><i class="fas fa-phone text-accent"></i> Payment (EBirr / CBEBirr / TeleBirr):</strong><br />
+                    <span style="font-weight:700;font-size:1.1rem;">+251 905 131 051</span><br />
+                    <span style="font-size:0.8rem;color:var(--text-muted);">Name: Edris Abdella Nuure</span>
+                </p>
+                <hr style="border-color:var(--border);margin:12px 0;" />
+                <p><strong><i class="fab fa-telegram text-accent"></i> Telegram:</strong> <a href="https://t.me/eastedge_engineering" target="_blank">@eastedge_engineering</a></p>
+                <p><strong><i class="fab fa-linkedin text-accent"></i> LinkedIn:</strong> <a href="https://www.linkedin.com/in/edris-abdella-nuure-7aa521177" target="_blank">Edris Abdella</a></p>
+                <p><strong><i class="fab fa-whatsapp text-accent"></i> WhatsApp:</strong> <a href="https://wa.me/qr/FPJETXYVTS5YE1" target="_blank">Click to chat</a></p>
+                <p><strong><i class="fab fa-facebook text-accent"></i> Facebook:</strong> <a href="https://www.facebook.com/edrisabdella28" target="_blank">edrisabdella28</a></p>
+                <p><strong><i class="fab fa-instagram text-accent"></i> Instagram:</strong> <a href="https://www.instagram.com/edrisabdella28" target="_blank">@edrisabdella28</a></p>
+                <p><strong><i class="fab fa-tiktok text-accent"></i> TikTok:</strong> <a href="https://tiktok.com/@engineeredris.abdella25" target="_blank">@engineeredris.abdella25</a></p>
+                <p><strong><i class="fab fa-github text-accent"></i> GitHub:</strong> <a href="https://github.com/Edrisabdella" target="_blank">Edrisabdella</a></p>
+                <p><strong><i class="fab fa-x-twitter text-accent"></i> X:</strong> <a href="https://x.com/EdrisAbdella1" target="_blank">@EdrisAbdella1</a></p>
+            </div>
+            <div style="margin-top:16px;text-align:center;font-size:0.75rem;color:var(--text-muted);">
+                <i class="fas fa-copyright"></i> 2026 EastEdge Engineering &bull; All rights reserved.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  DATA — extracted from 2018 Q4 Direct Cost PDF
+        //  Prices are in Ethiopian Birr (ETB) — base: August 2026
+        // ============================================================
+
+        const CATEGORIES = [{
+            id: 'demolition',
+            icon: 'fa-hammer',
+            label: 'Demolition Works',
+            items: [
+                { desc: 'Demolishing lamera wall', unit: 'm²', price: 172.41 },
+                { desc: 'Demolishing existing CIS wall', unit: 'm²', price: 32.33 },
+                { desc: 'Demolishing wooden wall', unit: 'm²', price: 182.53 },
+                { desc: 'Demolishing gypsum wall', unit: 'm²', price: 91.27 },
+                { desc: 'Demolishing CIS roof', unit: 'm²', price: 51.72 },
+                { desc: 'Demolishing 7x5cm zigba purline', unit: 'ml', price: 25.86 },
+                { desc: 'Demolishing eucalyptus upper/lower chords', unit: 'ml', price: 79.91 },
+                { desc: 'Demolishing RHS purline', unit: 'ml', price: 43.10 },
+                { desc: 'Demolishing RHS truss', unit: 'ml', price: 103.01 },
+                { desc: 'Dismantling gutter', unit: 'ml', price: 34.30 },
+                { desc: 'Dismantling down pipe', unit: 'ml', price: 69.82 },
+                { desc: 'Demolishing chipwood ceiling', unit: 'm²', price: 119.56 },
+                { desc: 'Demolishing timber ceiling', unit: 'm²', price: 166.06 },
+                { desc: 'Demolishing abujedid ceiling', unit: 'm²', price: 41.51 },
+                { desc: 'Dismantle metal doors from wall', unit: 'm²', price: 169.07 },
+                { desc: 'Dismantle metal windows from wall', unit: 'm²', price: 152.16 },
+                { desc: 'Dismantling fascia board', unit: 'ml', price: 47.65 },
+                { desc: 'Dismantling ridge & copping', unit: 'ml', price: 68.60 },
+                { desc: 'Demolishing PVC floor tile', unit: 'm²', price: 45.63 },
+                { desc: 'Demolishing kitchen sink', unit: 'pcs', price: 70.46 },
+                { desc: 'Demolishing toilet WC,HW,turkish seat', unit: 'pcs', price: 211.37 },
+                { desc: 'Dismantling wooden door & window', unit: 'm²', price: 135.47 },
+                { desc: 'Masonry Structure (BGL)', unit: 'm³', price: 580.90 },
+                { desc: 'Masonry Structure (AGL)', unit: 'm³', price: 774.54 },
+                { desc: '25cm thick hardcore', unit: 'm²', price: 54.56 },
+                { desc: 'Concrete Structures', unit: 'm³', price: 2580.74 },
+                { desc: '10cm thick HCB Structure', unit: 'm²', price: 55.46 },
+                { desc: '15cm thick HCB Structure', unit: 'm²', price: 73.61 },
+                { desc: '20cm thick HCB Structure', unit: 'm²', price: 103.06 },
+                { desc: 'Terrazzo floor', unit: 'm²', price: 114.51 },
+                { desc: 'Cement screed floor', unit: 'm²', price: 25.77 },
+                { desc: '8cm thick Mass concrete floor', unit: 'm²', price: 34.35 },
+                { desc: '30x120x3cm marble tread', unit: 'pcs', price: 227.83 },
+                { desc: '15x120x3cm marble riser', unit: 'pcs', price: 170.87 },
+                { desc: 'Steel Structure', unit: 'kg', price: 10.61 },
+                { desc: 'Demolishing ceramic wall tile', unit: 'm²', price: 114.51 },
+                { desc: 'Demolishing ceramic floor tile (6-8mm)', unit: 'm²', price: 128.83 },
+            ]
+        }, {
+            id: 'excavation',
+            icon: 'fa-tractor',
+            label: 'Excavation & Earth Works',
+            items: [
+                { desc: 'Site clearance (mechanized) 20cm', unit: 'm²', price: 98.79 },
+                { desc: 'Bulk excav loose/dry <1.5m', unit: 'm³', price: 368.92 },
+                { desc: 'Bulk excav loose/dry 1.5-3m', unit: 'm³', price: 452.22 },
+                { desc: 'Bulk excav loose/dry 3-4.5m', unit: 'm³', price: 547.61 },
+                { desc: 'Bulk excav loose/dry 4.5-6m', unit: 'm³', price: 625.84 },
+                { desc: 'Bulk excav loose/dry 6-7.5m', unit: 'm³', price: 730.15 },
+                { desc: 'Bulk excav loose/dry 7.5-9m', unit: 'm³', price: 876.18 },
+                { desc: 'Bulk excav loose/dry 9-10.5m', unit: 'm³', price: 973.53 },
+                { desc: 'Pit excav loose/dry <1.5m', unit: 'm³', price: 417.23 },
+                { desc: 'Pit excav loose/dry 1.5-3m', unit: 'm³', price: 476.83 },
+                { desc: 'Pit excav loose/dry 3-4.5m', unit: 'm³', price: 556.30 },
+                { desc: 'Bulk excav soft rock <1.5m', unit: 'm³', price: 666.61 },
+                { desc: 'Bulk excav soft rock 1.5-3m', unit: 'm³', price: 760.13 },
+                { desc: 'Bulk excav soft rock 3-4.5m', unit: 'm³', price: 922.70 },
+                { desc: 'Bulk excav hard rock <1.5m', unit: 'm³', price: 1368.24 },
+                { desc: 'Bulk excav hard rock 1.5-3m', unit: 'm³', price: 1706.63 },
+                { desc: 'Bulk excav hard rock 3-4.5m', unit: 'm³', price: 2051.20 },
+                { desc: 'Backfill selected mats from site (mech)', unit: 'm³', price: 982.68 },
+                { desc: 'Backfill selected mats outside <5km', unit: 'm³', price: 1821.61 },
+                { desc: 'Backfill selected mats outside <10km', unit: 'm³', price: 2180.98 },
+                { desc: 'Backfill selected mats outside <15km', unit: 'm³', price: 2540.36 },
+                { desc: '25cm basaltic hard core (mech)', unit: 'm²', price: 1099.89 },
+                { desc: 'Manual bulk excav loose/dry <1.5m', unit: 'm³', price: 718.65 },
+                { desc: 'Manual bulk excav loose/dry 1.5-3m', unit: 'm³', price: 829.21 },
+                { desc: 'Manual bulk excav soft rock <1.5m', unit: 'm³', price: 1437.86 },
+                { desc: 'Manual bulk excav hard rock <1.5m', unit: 'm³', price: 2588.15 },
+                { desc: 'Manual backfill selected mats from site', unit: 'm³', price: 854.51 },
+                { desc: 'Manual backfill outside <5km', unit: 'm³', price: 1805.42 },
+                { desc: 'Manual backfill outside <10km', unit: 'm³', price: 2164.79 },
+                { desc: 'Load & cart surplus to 5km', unit: 'm³', price: 589.84 },
+                { desc: 'Load & cart surplus to 10km', unit: 'm³', price: 625.59 },
+                { desc: '25cm basaltic hard core (manual)', unit: 'm³', price: 1034.09 },
+                { desc: 'Supply, Spread & Compact Red Ash', unit: 'm³', price: 3955.19 },
+            ]
+        }, {
+            id: 'concrete',
+            icon: 'fa-cubes',
+            label: 'Concrete Works',
+            items: [
+                { desc: 'C-7 Lean Concrete (Hand mix)', unit: 'm²', price: 779.95 },
+                { desc: 'C-5 Lean Concrete (Hand mix)', unit: 'm²', price: 741.10 },
+                { desc: 'C-15 10cm mass concrete pavement', unit: 'm²', price: 3539.10 },
+                { desc: 'Mortar production (1:3)', unit: 'm³', price: 16212.93 },
+                { desc: 'Light Weight Concrete 1:2:5', unit: 'm³', price: 16333.02 },
+                { desc: '10cm Thick C-15 mass Concrete', unit: 'm²', price: 1655.59 },
+                { desc: 'Polymer modified waterproofing coating', unit: 'm²', price: 842.11 },
+                { desc: '4mm thick waterproof membrane', unit: 'm²', price: 2173.91 },
+                { desc: 'ACRYLIC waterproof', unit: 'm²', price: 1391.30 },
+                { desc: '10mm stayrooram expansion joint', unit: 'ml', price: 247.80 },
+                { desc: '20mm stayrooram expansion joint', unit: 'ml', price: 343.36 },
+                { desc: 'GRP Water Tanker w/ fittings', unit: 'm³', price: 70000.00 },
+                { desc: 'C-15 Concrete (Mech Mix) 1:2:4 w/ admix', unit: 'm³', price: 18101.92 },
+                { desc: 'C-15 Concrete for Footing/Beam/Slab', unit: 'm³', price: 17437.92 },
+                { desc: 'C-15 Concrete for Column/Shear wall', unit: 'm³', price: 17168.38 },
+                { desc: 'C-20 Concrete (Mech Mix) 1:2:3 w/ admix', unit: 'm³', price: 18102.09 },
+                { desc: 'C-20 Concrete for Footing/Beam/Slab', unit: 'm³', price: 17438.09 },
+                { desc: 'C-20 Concrete for Column/Shear wall', unit: 'm³', price: 18050.38 },
+                { desc: 'C-25 Concrete (Mech Mix) 1:2:3 w/ admix', unit: 'm³', price: 19880.42 },
+                { desc: 'C-25 Concrete for Footing/Beam/Slab', unit: 'm³', price: 19216.42 },
+                { desc: 'C-25 Concrete for Column/Shear wall', unit: 'm³', price: 19828.70 },
+                { desc: 'C-25 Concrete for 10cm slab', unit: 'm²', price: 1921.64 },
+                { desc: 'C-30 Concrete (Mech Mix) 1:2:3 w/ admix', unit: 'm³', price: 21395.20 },
+                { desc: 'C-30 Concrete for Footing/Beam/Slab', unit: 'm³', price: 20416.12 },
+                { desc: 'C-30 Concrete for Column/Shear wall', unit: 'm³', price: 21456.48 },
+                { desc: 'C-25 Ready Mix w/ stationary pump', unit: 'm³', price: 22051.23 },
+                { desc: 'C-30 Ready Mix w/ stationary pump', unit: 'm³', price: 23250.66 },
+                { desc: 'C-40 Ready Mix w/ stationary pump', unit: 'm³', price: 24580.88 },
+                { desc: 'C-25 Ready Mix w/o stationary pump', unit: 'm³', price: 21405.23 },
+                { desc: 'C-30 Ready Mix w/o stationary pump', unit: 'm³', price: 22140.23 },
+                { desc: 'C-40 Ready Mix w/o stationary pump', unit: 'm³', price: 23295.23 },
+                { desc: 'Wooden formwork for Beam/Footing/Col (sub)', unit: 'm²', price: 1190.21 },
+                { desc: 'Wooden formwork super structure', unit: 'm²', price: 1213.23 },
+                { desc: '18mm Fair Faced Formwork (plywood)', unit: 'm²', price: 1746.99 },
+                { desc: 'Wooden scaffolding', unit: 'm²', price: 118.00 },
+            ]
+        }, {
+            id: 'reinforcement',
+            icon: 'fa-bolt',
+            label: 'Steel Reinforcement',
+            items: [
+                { desc: 'Local Re-Bar Grade 75: dia.6mm (Sub)', unit: 'kg', price: 246.97 },
+                { desc: 'Local Re-Bar Grade 75: dia.8mm (Sub)', unit: 'kg', price: 242.06 },
+                { desc: 'Local Re-Bar Grade 75: dia.10mm (Sub)', unit: 'kg', price: 242.06 },
+                { desc: 'Local Re-Bar Grade 75: dia.12mm (Sub)', unit: 'kg', price: 238.74 },
+                { desc: 'Local Re-Bar Grade 75: dia.14mm (Sub)', unit: 'kg', price: 238.74 },
+                { desc: 'Local Re-Bar Grade 75: dia.16mm (Sub)', unit: 'kg', price: 238.74 },
+                { desc: 'Local Re-Bar Grade 75: dia.20mm (Sub)', unit: 'kg', price: 238.74 },
+                { desc: 'Local Re-Bar Grade 75: dia.24mm (Sub)', unit: 'kg', price: 238.74 },
+                { desc: 'Local Re-Bar Grade 75: dia.32mm (Sub)', unit: 'kg', price: 238.74 },
+                { desc: 'Local Re-Bar Grade 75: dia.6mm (Super)', unit: 'kg', price: 249.12 },
+                { desc: 'Local Re-Bar Grade 75: dia.8mm (Super)', unit: 'kg', price: 249.12 },
+                { desc: 'Local Re-Bar Grade 75: dia.10mm (Super)', unit: 'kg', price: 249.12 },
+                { desc: 'Local Re-Bar Grade 75: dia.12mm (Super)', unit: 'kg', price: 241.72 },
+                { desc: 'Local Re-Bar Grade 75: dia.14mm (Super)', unit: 'kg', price: 241.72 },
+                { desc: 'Local Re-Bar Grade 75: dia.16mm (Super)', unit: 'kg', price: 241.72 },
+                { desc: 'Local Re-Bar Grade 75: dia.20mm (Super)', unit: 'kg', price: 241.72 },
+                { desc: 'Imported Re-Bar Grade 75: dia.8mm (Sub)', unit: 'kg', price: 252.12 },
+                { desc: 'Imported Re-Bar Grade 75: dia.10mm (Sub)', unit: 'kg', price: 252.12 },
+                { desc: 'Imported Re-Bar Grade 75: dia.12mm (Sub)', unit: 'kg', price: 243.89 },
+                { desc: 'Imported Re-Bar Grade 75: dia.14mm (Sub)', unit: 'kg', price: 243.89 },
+                { desc: 'Imported Re-Bar Grade 75: dia.16mm (Sub)', unit: 'kg', price: 243.89 },
+                { desc: 'Imported Re-Bar Grade 75: dia.20mm (Sub)', unit: 'kg', price: 243.89 },
+                { desc: 'Imported Re-Bar Grade 75: dia.8mm (Super)', unit: 'kg', price: 260.35 },
+                { desc: 'Imported Re-Bar Grade 75: dia.10mm (Super)', unit: 'kg', price: 260.35 },
+                { desc: 'Imported Re-Bar Grade 75: dia.12mm (Super)', unit: 'kg', price: 246.87 },
+                { desc: 'Imported Re-Bar Grade 75: dia.14mm (Super)', unit: 'kg', price: 246.87 },
+                { desc: 'Imported Re-Bar Grade 75: dia.16mm (Super)', unit: 'kg', price: 246.87 },
+                { desc: 'Imported Re-Bar Grade 75: dia.20mm (Super)', unit: 'kg', price: 246.87 },
+            ]
+        }, {
+            id: 'masonry',
+            icon: 'fa-brick',
+            label: 'Masonry & Block Work',
+            items: [
+                { desc: '40cm masonry foundation (AGL) 1:3', unit: 'm³', price: 9291.87 },
+                { desc: '50cm masonry foundation (AGL) 1:3', unit: 'm³', price: 9179.03 },
+                { desc: '60cm masonry foundation (BGL) 1:3', unit: 'm³', price: 9095.12 },
+                { desc: '40cm one side dressed stone (AGL) 1:3', unit: 'm³', price: 10086.38 },
+                { desc: '50cm one side dressed stone (AGL) 1:3', unit: 'm³', price: 9950.26 },
+                { desc: '60cm one side dressed stone (AGL) 1:3', unit: 'm³', price: 9851.75 },
+                { desc: '400mm finely dressed elevation wall 1:3', unit: 'm²', price: 3955.61 },
+                { desc: '500mm finely dressed elevation wall 1:3', unit: 'm²', price: 5549.60 },
+                { desc: '10cm class-c HCB wall (both sides plaster)', unit: 'm²', price: 1275.74 },
+                { desc: '10cm class-c Solid CB wall (both sides plaster)', unit: 'm²', price: 1436.53 },
+                { desc: '15cm class-c HCB wall (both sides plaster)', unit: 'm²', price: 1567.67 },
+                { desc: '20cm class-c HCB wall (both sides pointing)', unit: 'm²', price: 1808.04 },
+                { desc: '10cm class-b HCB wall (both sides plaster)', unit: 'm²', price: 1486.90 },
+                { desc: '10cm class-b Solid CB wall (both sides plaster)', unit: 'm²', price: 1728.30 },
+                { desc: '15cm class-b HCB wall (both sides plaster)', unit: 'm²', price: 1782.36 },
+                { desc: '20cm class-b HCB wall (both sides pointing)', unit: 'm²', price: 2459.76 },
+                { desc: '10cm class-a HCB wall (both sides plaster)', unit: 'm²', price: 1903.67 },
+                { desc: '15cm class-a HCB wall (both sides plaster)', unit: 'm²', price: 2399.14 },
+                { desc: '20cm class-a HCB wall (both sides pointing)', unit: 'm²', price: 2564.88 },
+                { desc: '40cm dressed stone wall (one side dressed)', unit: 'm²', price: 7580.80 },
+                { desc: '250mm Double Brick Wall', unit: 'm²', price: 5272.11 },
+                { desc: '120mm Single Brick Wall', unit: 'm²', price: 2744.51 },
+                { desc: 'Chika wall with all woodwork', unit: 'm²', price: 1224.65 },
+                { desc: 'Eucalyptus wood wall with all woodwork', unit: 'm²', price: 756.45 },
+                { desc: '2.5cm Timber wall with eucalyptus', unit: 'm²', price: 1633.75 },
+                { desc: 'G32 CIS with Eucalyptus', unit: 'm²', price: 1014.77 },
+                { desc: '8mm Chipwood wall with eucalyptus batten', unit: 'm²', price: 1571.79 },
+                { desc: '18mm Laminated MDF Wall with batten', unit: 'm²', price: 2650.00 },
+                { desc: '18mm Laminated MDF Wall without batten', unit: 'm²', price: 1756.93 },
+                { desc: 'Wire mesh wall welded on frame', unit: 'm²', price: 1093.69 },
+                { desc: 'Barbed wire fence with angle iron frame', unit: 'm²', price: 1314.44 },
+            ]
+        }, {
+            id: 'metalwork',
+            icon: 'fa-wrench',
+            label: 'Metal Work',
+            items: [
+                { desc: 'Fully metal doors 38mm LTZ w/o grill (1.5mm)', unit: 'm²', price: 5621.06 },
+                { desc: 'Partially glazed metal doors 38mm LTZ w/o grill', unit: 'm²', price: 5468.78 },
+                { desc: 'Partially glazed metal doors 38mm LTZ with grill', unit: 'm²', price: 5806.19 },
+                { desc: 'Metal Windows 38mm LTZ w/o grill (1.5mm)', unit: 'm²', price: 4829.42 },
+                { desc: 'Metal Windows 38mm LTZ with grill (1.5mm)', unit: 'm²', price: 6643.94 },
+                { desc: 'Double leaf metal doors 38mm LTZ w/o grill', unit: 'm²', price: 5457.94 },
+                { desc: 'Double leaf metal doors 38mm LTZ with grill', unit: 'm²', price: 6017.24 },
+                { desc: 'Fully metal doors 28mm LTZ w/o grill (1.2mm)', unit: 'm²', price: 5230.06 },
+                { desc: 'Partially glazed metal doors 28mm LTZ w/o grill', unit: 'm²', price: 4489.73 },
+                { desc: 'Partially glazed metal doors 28mm LTZ with grill', unit: 'm²', price: 5040.31 },
+                { desc: 'Metal Windows 28mm LTZ w/o grill (1.2mm)', unit: 'm²', price: 3787.65 },
+                { desc: 'Metal Windows 28mm LTZ with grill (1.2mm)', unit: 'm²', price: 4592.82 },
+                { desc: 'Sliding door & window (angle iron + RHS)', unit: 'm²', price: 4364.78 },
+                { desc: 'Sheet metal partition wall 1mm (Lamera) w/RHS', unit: 'm²', price: 4292.95 },
+                { desc: 'Sheet metal partition wall 1mm only', unit: 'm²', price: 2154.74 },
+                { desc: '6mm thick metal plate w/accessories', unit: 'm²', price: 11700.00 },
+                { desc: '8mm thick metal plate w/accessories', unit: 'm²', price: 14900.00 },
+                { desc: '10mm thick metal plate w/accessories', unit: 'm²', price: 16900.00 },
+                { desc: 'Aluminium frame window 1.6mm 6mm clear glass', unit: 'm²', price: 16834.00 },
+                { desc: 'Aluminium frame window 1.6mm 8mm clear glass', unit: 'm²', price: 18517.00 },
+                { desc: 'Aluminium sun breaker 150mm spacing', unit: 'm²', price: 10925.00 },
+                { desc: 'Aluminium Curtain wall 6mm clear glass (Ext)', unit: 'm²', price: 22310.00 },
+                { desc: 'Aluminium Curtain wall 8mm clear glass (Ext)', unit: 'm²', price: 24035.00 },
+                { desc: 'Aluminium partition wall 1.6mm 6mm frosted', unit: 'm²', price: 16128.00 },
+                { desc: 'Aluminium frame door 1.6mm 6mm clear glass', unit: 'm²', price: 18300.00 },
+                { desc: 'Aluminium frame door 1.6mm 4mm clear glass', unit: 'm²', price: 15760.00 },
+                { desc: 'Aluminium frame window 1.6mm 4mm clear glass', unit: 'm²', price: 15625.00 },
+                { desc: 'Aluminium frame door 1.6mm 5mm clear glass', unit: 'm²', price: 16750.00 },
+                { desc: 'Aluminium frame window 1.6mm 5mm clear glass', unit: 'm²', price: 16228.00 },
+                { desc: 'Anodized aluminium skylight 8mm VITS glass', unit: 'm²', price: 26100.00 },
+                { desc: 'Steel Roof Truss & Purlin RHS (3 coat antirust)', unit: 'kg', price: 314.40 },
+                { desc: 'Metal hand rail RHS/CHS/SHS (3 coat antirust)', unit: 'kg', price: 297.10 },
+                { desc: 'Stainless steel hand rail RHS/CHS/SHS', unit: 'kg', price: 1400.00 },
+                { desc: 'Angle iron 30x30x3mm w/accessories', unit: 'ml', price: 489.48 },
+                { desc: 'Angle iron 40x40x3mm w/accessories', unit: 'ml', price: 551.20 },
+            ]
+        }, {
+            id: 'finishing',
+            icon: 'fa-paint-roller',
+            label: 'Finishing Works',
+            items: [
+                { desc: '3 coats cement plastering (1:3) internal wall', unit: 'm²', price: 913.61 },
+                { desc: '3 coats cement plastering (1:3) external wall', unit: 'm²', price: 925.13 },
+                { desc: '3 coats cement plastering exposed beams/cols', unit: 'm²', price: 978.42 },
+                { desc: '3 coats cement plastering slab soffit', unit: 'm²', price: 1103.95 },
+                { desc: '2 coats cement plastering internal vertical', unit: 'm²', price: 720.00 },
+                { desc: '2 coats cement plastering external vertical', unit: 'm²', price: 720.00 },
+                { desc: 'Cement wash vertical surface', unit: 'm²', price: 309.22 },
+                { desc: 'Final coat cement rendering', unit: 'm²', price: 217.50 },
+                { desc: 'Final coat gypsum plastering soffit', unit: 'm²', price: 352.94 },
+                { desc: 'Final coat gypsum plastering vertical wall', unit: 'm²', price: 304.74 },
+                { desc: 'High quality primer + gypsum plaster', unit: 'm²', price: 1011.54 },
+                { desc: 'Cement pointing to HCB wall (1:3)', unit: 'm²', price: 220.97 },
+                { desc: 'Cement pointing to brick wall (1:3)', unit: 'm²', price: 354.02 },
+                { desc: '2mm PVC flooring with adhesive glue', unit: 'm²', price: 1848.80 },
+                { desc: '10x10x10cm Cable Stone', unit: 'm²', price: 4183.62 },
+                { desc: '3cm thick cement screed flooring', unit: 'm²', price: 787.98 },
+                { desc: '5cm thick cement screed flooring', unit: 'm²', price: 1162.73 },
+                { desc: '10mm Ceramic floor tile w/adhesive (Local)', unit: 'm²', price: 3647.87 },
+                { desc: '8mm Ceramic floor tile w/adhesive (Local)', unit: 'm²', price: 2982.66 },
+                { desc: '8mm Porcelain floor tile w/adhesive', unit: 'm²', price: 4774.07 },
+                { desc: '9mm Porcelain floor tile w/adhesive', unit: 'm²', price: 5217.55 },
+                { desc: '10mm Porcelain floor tile w/adhesive', unit: 'm²', price: 5780.77 },
+                { desc: '2mm Epoxy resin floor topping w/primer', unit: 'm²', price: 3000.00 },
+                { desc: '3mm Epoxy resin floor topping w/primer', unit: 'm²', price: 4100.00 },
+                { desc: '5mm Epoxy resin floor topping w/primer', unit: 'm²', price: 5500.00 },
+                { desc: 'Terrazzo tile flooring 40x40x40mm (1:3)', unit: 'm²', price: 2223.96 },
+                { desc: '30mm Terrazzo tile flooring (Local)', unit: 'm²', price: 2162.61 },
+                { desc: '20mm high quality polished Terrazzo (Local)', unit: 'm²', price: 2095.35 },
+                { desc: '1cm Granite flooring (Local)', unit: 'm²', price: 8229.02 },
+                { desc: '2cm Granite flooring (Local)', unit: 'm²', price: 8529.02 },
+                { desc: '1cm Marble flooring (Local)', unit: 'm²', price: 7145.01 },
+                { desc: '2cm Marble flooring (Local)', unit: 'm²', price: 7961.01 },
+                { desc: 'Parquet (Tid) Flooring', unit: 'm²', price: 3519.62 },
+                { desc: '6mm Ceramic wall tiles w/adhesive (Local)', unit: 'm²', price: 2921.40 },
+                { desc: '8mm Ceramic wall tiles w/adhesive (Local)', unit: 'm²', price: 3494.71 },
+                { desc: '20mm Marble wall cladding (1:2) (Local)', unit: 'm²', price: 9949.08 },
+                { desc: '20mm Granite wall cladding (1:2) (Local)', unit: 'm²', price: 10684.08 },
+                { desc: '2mm PVC wall tile cladding', unit: 'm²', price: 1422.02 },
+                { desc: '4mm Aluminium cladding Silver w/adhesive', unit: 'm²', price: 4062.78 },
+                { desc: '4mm Aluminium cladding Golden w/adhesive', unit: 'm²', price: 4587.78 },
+                { desc: 'Ambo stone cladding for wall', unit: 'm²', price: 4733.52 },
+                { desc: 'Ambo stone cladding for column/right angle', unit: 'm²', price: 6775.19 },
+            ]
+        }, {
+            id: 'sanitary',
+            icon: 'fa-toilet',
+            label: 'Sanitary Installation',
+            items: [
+                { desc: 'HWB 45x55cm w/accessories (RAK)', unit: 'pcs', price: 20030.53 },
+                { desc: 'HWB 45x55cm w/accessories (Golden dragon)', unit: 'pcs', price: 17011.78 },
+                { desc: 'HWB 40x50cm w/accessories (AQUA)', unit: 'pcs', price: 14596.78 },
+                { desc: 'Low flush WC w/accessories (RAK)', unit: 'pcs', price: 28483.03 },
+                { desc: 'Low flush WC w/accessories (Golden dragon)', unit: 'pcs', price: 26671.78 },
+                { desc: 'Low flush WC w/accessories (AQUA)', unit: 'pcs', price: 19185.28 },
+                { desc: 'Low flush WC w/accessories (Tabor ceramic)', unit: 'pcs', price: 9404.53 },
+                { desc: 'Turkish type WC (RAK)', unit: 'pcs', price: 7714.03 },
+                { desc: 'Turkish type WC (Tabor ceramic)', unit: 'pcs', price: 6989.53 },
+                { desc: 'White glazed urinal w/accessories', unit: 'pcs', price: 10383.12 },
+                { desc: 'Shower box 90x90cm', unit: 'pcs', price: 40000.00 },
+                { desc: 'Disabled Hand wash basin', unit: 'pcs', price: 38971.15 },
+                { desc: 'Disabled Water Closet', unit: 'pcs', price: 33847.90 },
+                { desc: 'Bath Tab 70x170cm w/accessories', unit: 'pcs', price: 51170.22 },
+                { desc: 'Bath Tab 70x170cm medium quality', unit: 'pcs', price: 43779.22 },
+                { desc: 'Bath Tab fiber glass 70x170cm', unit: 'pcs', price: 38127.22 },
+                { desc: 'Kitchen sink double bowel Italy', unit: 'pcs', price: 9513.87 },
+                { desc: 'Kitchen sink double bowel AQUA', unit: 'pcs', price: 9513.87 },
+                { desc: 'Kitchen sink double bowel Milano', unit: 'pcs', price: 8427.12 },
+                { desc: 'Kitchen sink single bowel AQUA', unit: 'pcs', price: 7581.87 },
+                { desc: 'Kitchen sink single bowel Milano', unit: 'pcs', price: 6615.87 },
+                { desc: 'Instant Water heater', unit: 'pcs', price: 25860.22 },
+                { desc: '50lt Water heater ordinary', unit: 'pcs', price: 32790.22 },
+                { desc: '80lt Water heater ordinary', unit: 'pcs', price: 43185.22 },
+                { desc: '100lt Water heater ordinary', unit: 'pcs', price: 57622.72 },
+                { desc: '50lt Water heater (Ariston)', unit: 'pcs', price: 39469.13 },
+                { desc: '80lt Water heater (Ariston)', unit: 'pcs', price: 51220.00 },
+                { desc: '100lt Water heater (Ariston)', unit: 'pcs', price: 66887.83 },
+                { desc: 'Floor drain 100mm Chrome plated', unit: 'pcs', price: 2100.54 },
+                { desc: 'Floor drain 80mm Chrome plated', unit: 'pcs', price: 2033.88 },
+                { desc: 'Floor drain 50mm Chrome plated', unit: 'pcs', price: 1542.89 },
+                { desc: '1/2" PPR Pipe', unit: 'ml', price: 357.10 },
+                { desc: '3/4" PPR Pipe', unit: 'ml', price: 450.36 },
+                { desc: '1" PPR Pipe', unit: 'ml', price: 817.80 },
+                { desc: '1.25" PPR Pipe', unit: 'ml', price: 1167.53 },
+                { desc: '1.5" PPR Pipe', unit: 'ml', price: 2240.03 },
+                { desc: '2" PPR Pipe', unit: 'ml', price: 2939.49 },
+                { desc: '1/2" Galvanized Steel Pipe 15mm', unit: 'ml', price: 1122.31 },
+                { desc: '3/4" Galvanized Steel Pipe 20mm', unit: 'ml', price: 1375.88 },
+                { desc: '1" Galvanized Steel Pipe 25mm', unit: 'ml', price: 1604.78 },
+                { desc: '2" Galvanized Steel Pipe 50mm', unit: 'ml', price: 2946.01 },
+                { desc: '3" Galvanized Steel Pipe 75mm', unit: 'ml', price: 4736.57 },
+                { desc: '4" Galvanized Steel Pipe', unit: 'ml', price: 8369.55 },
+                { desc: '6" Galvanized Steel Pipe', unit: 'ml', price: 10216.89 },
+                { desc: '1/2" HDPE Pipe (PN16)', unit: 'ml', price: 1476.21 },
+                { desc: '1" HDPE Pipe (PN16)', unit: 'ml', price: 1643.20 },
+                { desc: '2" HDPE Pipe (PN16)', unit: 'ml', price: 2063.82 },
+                { desc: '3" HDPE Pipe (PN16)', unit: 'ml', price: 2750.94 },
+                { desc: '4" HDPE Pipe (PN16)', unit: 'ml', price: 4123.63 },
+                { desc: 'BRONZE Gate Valve PN16 1/2"', unit: 'pcs', price: 1483.19 },
+                { desc: 'BRONZE Gate Valve PN16 1"', unit: 'pcs', price: 2678.84 },
+                { desc: 'BRONZE Gate Valve PN16 2"', unit: 'pcs', price: 6265.80 },
+                { desc: 'BRONZE Gate Valve PN16 3"', unit: 'pcs', price: 7896.24 },
+                { desc: 'BRASS Gate Valve PN16 2"', unit: 'pcs', price: 3017.08 },
+                { desc: 'BRASS Gate Valve PN16 4"', unit: 'pcs', price: 12595.84 },
+                { desc: 'UPVC Pipe 110mm (PN6)', unit: 'ml', price: 919.54 },
+                { desc: 'UPVC Pipe 160mm (PN6)', unit: 'ml', price: 1819.43 },
+                { desc: 'UPVC Pipe 250mm (PN6)', unit: 'ml', price: 4297.16 },
+                { desc: 'Polyethylene water tank 750lt', unit: 'No.', price: 13193.80 },
+                { desc: 'Polyethylene water tank 1000lt', unit: 'No.', price: 14572.66 },
+                { desc: 'Polyethylene water tank 2000lt', unit: 'No.', price: 13270.84 },
+                { desc: 'Fiber glass water tank 1000lt', unit: 'No.', price: 32730.00 },
+                { desc: 'Fiber glass water tank 5000lt', unit: 'No.', price: 79485.91 },
+                { desc: 'Fiber glass water tank 10000lt', unit: 'No.', price: 153485.91 },
+            ]
+        }, {
+            id: 'electrical',
+            icon: 'fa-bolt',
+            label: 'Electrical Works',
+            items: [
+                { desc: '16A/1ph digital kilowatt meter', unit: 'No.', price: 10080.00 },
+                { desc: '25A/3ph digital kilowatt meter', unit: 'No.', price: 15225.00 },
+                { desc: '32A/3ph digital kilowatt meter', unit: 'No.', price: 15225.00 },
+                { desc: '63A/3ph digital kilowatt meter', unit: 'No.', price: 17325.00 },
+                { desc: 'MDB-LP Distribution Board 320A/3ph', unit: 'set', price: 97029.36 },
+                { desc: 'SDB-LP/GF/A Distribution Board 100A/3ph', unit: 'set', price: 59881.36 },
+                { desc: 'SDB-LP/GF/B Distribution Board 100A/3ph', unit: 'set', price: 92826.68 },
+                { desc: 'SDB-SH1/GF Distribution Board 32A/1ph', unit: 'set', price: 29963.68 },
+                { desc: 'Light point (2x2.5mm², 10m avg)', unit: 'pcs', price: 3752.54 },
+                { desc: 'Light point (3x4mm², 10m avg)', unit: 'pcs', price: 6287.34 },
+                { desc: 'Power cable (3x4mm², 10m avg)', unit: 'pcs', price: 6453.94 },
+                { desc: 'Power cable (5x4mm², 10m avg)', unit: 'pcs', price: 9156.94 },
+                { desc: 'Normal switch', unit: 'pcs', price: 317.90 },
+                { desc: 'Flush mounted single switch', unit: 'pcs', price: 517.14 },
+                { desc: 'Flush mounted 2 gang switch', unit: 'pcs', price: 641.01 },
+                { desc: 'Triple switch', unit: 'pcs', price: 736.93 },
+                { desc: 'Intermediate switch', unit: 'pcs', price: 576.14 },
+                { desc: 'Socket outlet point (3x4mm², 10m)', unit: 'pcs', price: 6443.94 },
+                { desc: 'Socket outlet point (3x6mm², 10m)', unit: 'pcs', price: 9852.64 },
+                { desc: 'Single socket economic', unit: 'pcs', price: 294.36 },
+                { desc: 'Flush mounted single socket 10A/1P', unit: 'pcs', price: 568.11 },
+                { desc: 'Flush mounted twin socket', unit: 'pcs', price: 590.81 },
+                { desc: 'Industrial socket 16A/1P', unit: 'pcs', price: 3159.05 },
+                { desc: 'Panel LED 30x30 24W', unit: 'pcs', price: 1139.66 },
+                { desc: 'Panel LED 30x60 36W', unit: 'pcs', price: 3314.20 },
+                { desc: 'Panel LED 60x60 48W', unit: 'pcs', price: 3401.39 },
+                { desc: 'Panel LED 60x120 60W', unit: 'pcs', price: 4932.73 },
+                { desc: 'Fluorescent 1x18W w/luminaire', unit: 'pcs', price: 2630.87 },
+                { desc: 'Fluorescent 2x18W w/luminaire', unit: 'pcs', price: 3955.87 },
+                { desc: 'Emergency lamp w/3hr kit', unit: 'pcs', price: 5657.01 },
+                { desc: 'Directional LED EXIT sign', unit: 'pcs', price: 4162.67 },
+                { desc: 'Led Flood Light 50W (Pawza)', unit: 'pcs', price: 3250.00 },
+                { desc: 'Led Flood Light 100W (Pawza)', unit: 'pcs', price: 4250.00 },
+                { desc: 'Led Flood Light 150W (Pawza)', unit: 'pcs', price: 6850.00 },
+                { desc: 'Led Flood Light 200W (Pawza)', unit: 'pcs', price: 8150.00 },
+                { desc: 'ESE Lightning Protector SI 40', unit: 'pcs', price: 244810.88 },
+                { desc: 'ESE Lightning Protector SI 60', unit: 'pcs', price: 262060.88 },
+                { desc: '16mm Air Termination rod 1.0m', unit: 'pcs', price: 1954.09 },
+                { desc: '25x3mm insulated copper tape', unit: 'ml', price: 5482.76 },
+                { desc: '1x185mm² Bare copper bonding conductor', unit: 'ml', price: 2644.09 },
+                { desc: '1x70mm² Bare copper bonding conductor', unit: 'ml', price: 1748.03 },
+                { desc: '1x25mm² Bare copper bonding conductor', unit: 'ml', price: 975.68 },
+                { desc: '2400x16mm copper earth rod', unit: 'pcs', price: 4841.92 },
+                { desc: '1500x16mm copper earth rod', unit: 'pcs', price: 3994.09 },
+                { desc: '3x2.5mm² Feeder Cable', unit: 'ml', price: 389.59 },
+                { desc: '3x4mm² Feeder Cable', unit: 'ml', price: 556.68 },
+                { desc: '3x6mm² Feeder Cable', unit: 'ml', price: 914.59 },
+                { desc: '5x4mm² Feeder Cable', unit: 'ml', price: 855.66 },
+                { desc: '5x10mm² Feeder Cable', unit: 'ml', price: 2286.47 },
+                { desc: '3x25/16mm² Feeder Cable', unit: 'ml', price: 4237.72 },
+                { desc: '3x95/50mm² Feeder Cable', unit: 'ml', price: 13915.98 },
+                { desc: '3x240/120mm² Feeder Cable', unit: 'ml', price: 35783.38 },
+                { desc: 'Flexible PVC conduit 16mm', unit: 'ml', price: 56.34 },
+                { desc: 'Flexible PVC conduit 25mm', unit: 'ml', price: 76.31 },
+                { desc: 'Flexible PVC conduit 32mm', unit: 'ml', price: 107.09 },
+                { desc: 'Rigid PVC conduit 16mm', unit: 'ml', price: 43.21 },
+                { desc: 'Rigid PVC conduit 25mm', unit: 'ml', price: 43.21 },
+                { desc: 'Rigid PVC conduit 32mm', unit: 'ml', price: 93.09 },
+                { desc: 'Rigid PVC conduit 50mm', unit: 'ml', price: 173.65 },
+                { desc: 'PVC trunking 60x40mm', unit: 'ml', price: 701.04 },
+                { desc: 'PVC trunking 25x25mm', unit: 'ml', price: 300.39 },
+                { desc: 'Cat6A UTP Cable 4-Pair LSZH', unit: 'm', price: 249.43 },
+                { desc: 'Single Data Outlet Cat6A', unit: 'pcs', price: 909.47 },
+                { desc: 'Double Data Outlet Cat6A', unit: 'pcs', price: 1411.67 },
+                { desc: 'Cat6A Patch Panel 24 Port', unit: 'pcs', price: 7600.49 },
+                { desc: 'Main Server Rack 42U', unit: 'pcs', price: 148891.58 },
+                { desc: 'IDF Cabinet 12U Wall Mounted', unit: 'pcs', price: 36185.49 },
+                { desc: 'Access Switch 24 Port Managed PoE+', unit: 'pcs', price: 98454.43 },
+                { desc: 'Network Video Recorder 64 Channel', unit: 'pcs', price: 331901.75 },
+                { desc: 'Wireless Access Point Wi-Fi 6 Dual Band', unit: 'pcs', price: 195784.50 },
+                { desc: 'Dome Camera 4MP IP Camera', unit: 'pcs', price: 26365.34 },
+                { desc: 'Addressable Fire Alarm Panel', unit: 'pcs', price: 322459.76 },
+                { desc: 'Smoke Detector Addressable', unit: 'pcs', price: 11894.94 },
+            ]
+        }, {
+            id: 'labour',
+            icon: 'fa-user-hard-hat',
+            label: 'Labour Cost (Hourly)',
+            items: [
+                { desc: 'Bar bender Assistant', unit: 'hr', price: 90.00 },
+                { desc: 'Bar bender', unit: 'hr', price: 134.93 },
+                { desc: 'Carpenter Assistant', unit: 'hr', price: 97.61 },
+                { desc: 'Carpenter', unit: 'hr', price: 180.00 },
+                { desc: 'Chisler', unit: 'hr', price: 93.56 },
+                { desc: 'DL', unit: 'hr', price: 80.00 },
+                { desc: 'Electrician helper', unit: 'hr', price: 117.90 },
+                { desc: 'Electrician', unit: 'hr', price: 180.00 },
+                { desc: 'Foreman', unit: 'hr', price: 161.91 },
+                { desc: 'Gang chief', unit: 'hr', price: 129.01 },
+                { desc: 'Glazer', unit: 'hr', price: 180.00 },
+                { desc: 'Mason Assistant', unit: 'hr', price: 90.00 },
+                { desc: 'Mason', unit: 'hr', price: 180.00 },
+                { desc: 'Mixer operator', unit: 'hr', price: 63.10 },
+                { desc: 'Painter Assistant', unit: 'hr', price: 82.51 },
+                { desc: 'Painter', unit: 'hr', price: 120.00 },
+                { desc: 'Plasterer Assistant', unit: 'hr', price: 84.26 },
+                { desc: 'Plasterer', unit: 'hr', price: 126.19 },
+                { desc: 'Plumber helper', unit: 'hr', price: 92.41 },
+                { desc: 'Plumber', unit: 'hr', price: 180.00 },
+                { desc: 'Tiler Assistant', unit: 'hr', price: 107.46 },
+                { desc: 'Tiler', unit: 'hr', price: 180.00 },
+                { desc: 'Time Keeper', unit: 'hr', price: 93.07 },
+                { desc: 'Truck Driver', unit: 'hr', price: 119.90 },
+                { desc: 'Equipment operator I', unit: 'hr', price: 89.05 },
+                { desc: 'Equipment operator II', unit: 'hr', price: 83.25 },
+                { desc: 'Equipment operator III', unit: 'hr', price: 78.82 },
+                { desc: 'Vibrator operator', unit: 'hr', price: 124.87 },
+                { desc: 'Surveyor', unit: 'hr', price: 125.00 },
+                { desc: 'Welder', unit: 'hr', price: 180.00 },
+                { desc: 'Welder Assistant', unit: 'hr', price: 80.65 },
+                { desc: 'Aluminium worker', unit: 'hr', price: 180.00 },
+                { desc: 'Aluminium worker Assistant', unit: 'hr', price: 81.89 },
+                { desc: 'Mud worker', unit: 'hr', price: 81.29 },
+            ]
+        }, {
+            id: 'equipment',
+            icon: 'fa-cogs',
+            label: 'Equipment Cost (Hourly Rental)',
+            items: [
+                { desc: 'Truck 16m³', unit: 'hr', price: 7009.20 },
+                { desc: 'Truck 9m³', unit: 'hr', price: 2560.36 },
+                { desc: 'Truck 13m³', unit: 'hr', price: 3251.20 },
+                { desc: 'Compactor', unit: 'hr', price: 678.05 },
+                { desc: 'Wheel Loader 200HP (1.5-2.5m³)', unit: 'hr', price: 6297.13 },
+                { desc: 'Dozer 300HP (D7R)', unit: 'hr', price: 9610.35 },
+                { desc: 'Dozer D7R with Ripper', unit: 'hr', price: 10060.35 },
+                { desc: 'Excavator 200HP', unit: 'hr', price: 8560.35 },
+                { desc: 'Excavator 200HP with Ripper', unit: 'hr', price: 9131.04 },
+                { desc: 'Backhoe Excavator 120HP', unit: 'hr', price: 6560.35 },
+                { desc: 'Grader 120-150HP', unit: 'hr', price: 7560.35 },
+                { desc: 'Roller 8-10ton', unit: 'hr', price: 4304.60 },
+                { desc: 'Water Truck 13,000lt', unit: 'hr', price: 4195.20 },
+                { desc: 'Air Compressor', unit: 'hr', price: 3657.34 },
+                { desc: 'Hand Jack Hammer (electrical)', unit: 'hr', price: 264.00 },
+                { desc: 'Wagon Driller', unit: 'hr', price: 9465.22 },
+                { desc: 'Small Vehicle (pick up 4WD)', unit: 'hr', price: 1251.54 },
+                { desc: 'Asphalt Distributor', unit: 'hr', price: 5166.50 },
+                { desc: 'Asphalt Plant', unit: 'hr', price: 51858.19 },
+                { desc: 'Asphalt Paver', unit: 'hr', price: 11433.22 },
+                { desc: 'Pneumatic Roller', unit: 'hr', price: 4133.65 },
+                { desc: 'Dump Truck 16m³', unit: 'hr', price: 2784.53 },
+                { desc: 'Crushing plant 75ton', unit: 'hr', price: 19952.80 },
+                { desc: 'Centrifugal Water Pump', unit: 'hr', price: 499.85 },
+                { desc: 'Generator 45kw', unit: 'hr', price: 935.89 },
+                { desc: 'Mobile crane', unit: 'hr', price: 7609.20 },
+                { desc: 'Concrete mixer 300lt', unit: 'hr', price: 519.22 },
+                { desc: 'Concrete Mixer Truck', unit: 'hr', price: 3098.82 },
+                { desc: 'Concrete Vibrator', unit: 'hr', price: 266.09 },
+                { desc: 'Hand tamper', unit: 'hr', price: 110.47 },
+                { desc: 'Painting machine', unit: 'hr', price: 1253.57 },
+                { desc: 'Hand Drill', unit: 'hr', price: 20.71 },
+                { desc: 'Grinder', unit: 'hr', price: 34.52 },
+                { desc: 'Welding Machine', unit: 'hr', price: 101.20 },
+                { desc: 'Truck Crane Hydraulic 20-25ton', unit: 'hr', price: 5383.58 },
+                { desc: 'Winch 3-phase', unit: 'hr', price: 251.04 },
+                { desc: 'Winch single phase', unit: 'hr', price: 188.28 },
+                { desc: 'Generator 3-phase', unit: 'hr', price: 502.08 },
+                { desc: 'Generator single phase', unit: 'hr', price: 313.80 },
+            ]
+        }];
+
+        // ============================================================
+        //  APP STATE
+        // ============================================================
+        const state = {
+            cart: [], // { catId, itemIdx, desc, unit, price, qty }
+            activeCategory: 'demolition',
+        };
+
+        // ============================================================
+        //  DOM REFS
+        // ============================================================
+        const sidebarEl = document.getElementById('sidebar');
+        const itemsGrid = document.getElementById('itemsGrid');
+        const categoryTitle = document.getElementById('categoryTitle');
+        const categorySub = document.getElementById('categorySub');
+        const cartList = document.getElementById('cartList');
+        const cartTotalAmount = document.getElementById('cartTotalAmount');
+        const cartGrandTotal = document.getElementById('cartGrandTotal');
+        const itemCount = document.getElementById('itemCount');
+        const clearCartBtn = document.getElementById('clearCart');
+        const viewSummaryBtn = document.getElementById('viewSummary');
+        const exportCSVBtn = document.getElementById('exportCSV');
+        const toastContainer = document.getElementById('toastContainer');
+        const summaryModal = document.getElementById('summaryModal');
+        const modalBody = document.getElementById('modalBody');
+        const modalTotal = document.getElementById('modalTotal');
+        const modalVat = document.getElementById('modalVat');
+        const modalGrand = document.getElementById('modalGrand');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const closeModalX = document.getElementById('closeModal');
+        const printSummaryBtn = document.getElementById('printSummary');
+        const contactTrigger = document.getElementById('contactTrigger');
+        const contactModal = document.getElementById('contactModal');
+        const closeContactModal = document.getElementById('closeContactModal');
+
+        // ============================================================
+        //  RENDER SIDEBAR
+        // ============================================================
+        function renderSidebar() {
+            sidebarEl.innerHTML = '';
+            CATEGORIES.forEach((cat) => {
+                const div = document.createElement('div');
+                div.className = 'sidebar-category';
+                const btn = document.createElement('button');
+                btn.className = `cat-btn ${state.activeCategory === cat.id ? 'active' : ''}`;
+                btn.innerHTML = `
+              <i class="fas ${cat.icon}"></i>
+              <span>${cat.label}</span>
+              <span class="count">${cat.items.length}</span>
+            `;
+                btn.dataset.catId = cat.id;
+                btn.addEventListener('click', () => {
+                    state.activeCategory = cat.id;
+                    renderSidebar();
+                    renderItems();
+                });
+                div.appendChild(btn);
+                sidebarEl.appendChild(div);
+            });
+            // footer
+            const footer = document.createElement('div');
+            footer.className = 'sidebar-footer';
+            footer.innerHTML = `
+            <i class="fas fa-copyright"></i> 2026 EastEdge Engineering<br>
+            <span class="dev">Eng. Edris Abdella</span>
+          `;
+            sidebarEl.appendChild(footer);
+        }
+
+        // ============================================================
+        //  RENDER ITEMS
+        // ============================================================
+        function renderItems() {
+            const cat = CATEGORIES.find((c) => c.id === state.activeCategory);
+            if (!cat) return;
+            categoryTitle.textContent = cat.label;
+            categorySub.textContent = `Select items and enter quantities — ${cat.items.length} items available.`;
+
+            itemsGrid.innerHTML = '';
+            cat.items.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+
+                const desc = document.createElement('div');
+                desc.className = 'item-desc';
+                desc.textContent = item.desc;
+
+                const meta = document.createElement('div');
+                meta.className = 'item-meta';
+                meta.innerHTML = `
+              <span class="unit">${item.unit}</span>
+              <span class="item-price">${item.price.toFixed(2)} <span>ETB</span></span>
+            `;
+
+                const actions = document.createElement('div');
+                actions.className = 'item-actions';
+
+                const qtyInput = document.createElement('input');
+                qtyInput.type = 'number';
+                qtyInput.min = 0;
+                qtyInput.step = 0.01;
+                qtyInput.value = 1;
+                qtyInput.className = 'qty-input';
+
+                const addBtn = document.createElement('button');
+                addBtn.className = 'add-btn';
+                addBtn.innerHTML = '<i class="fas fa-plus"></i> Add';
+                addBtn.addEventListener('click', () => {
+                    const qty = parseFloat(qtyInput.value) || 0;
+                    if (qty <= 0) {
+                        showToast('Please enter a valid quantity.', 'warning');
+                        return;
+                    }
+                    addToCart(state.activeCategory, idx, qty);
+                });
+
+                actions.appendChild(qtyInput);
+                actions.appendChild(addBtn);
+
+                card.appendChild(desc);
+                card.appendChild(meta);
+                card.appendChild(actions);
+                itemsGrid.appendChild(card);
+            });
+        }
+
+        // ============================================================
+        //  CART OPERATIONS
+        // ============================================================
+        function addToCart(catId, itemIdx, qty) {
+            const cat = CATEGORIES.find((c) => c.id === catId);
+            if (!cat) return;
+            const item = cat.items[itemIdx];
+            if (!item) return;
+
+            // Check if already in cart
+            const existing = state.cart.find(
+                (c) => c.catId === catId && c.itemIdx === itemIdx
+            );
+            if (existing) {
+                existing.qty += qty;
+                showToast(`Updated "${item.desc}" +${qty} ${item.unit}`, 'success');
+            } else {
+                state.cart.push({
+                    catId,
+                    itemIdx,
+                    desc: item.desc,
+                    unit: item.unit,
+                    price: item.price,
+                    qty: qty,
+                });
+                showToast(`Added "${item.desc}" (${qty} ${item.unit})`, 'success');
+            }
+            renderCart();
+        }
+
+        function removeFromCart(index) {
+            const removed = state.cart[index];
+            state.cart.splice(index, 1);
+            if (removed) {
+                showToast(`Removed "${removed.desc}"`, 'warning');
+            }
+            renderCart();
+        }
+
+        function clearCart() {
+            if (state.cart.length === 0) {
+                showToast('Cart is already empty.', 'warning');
+                return;
+            }
+            state.cart = [];
+            renderCart();
+            showToast('Cart cleared.', 'warning');
+        }
+
+        function getTotal() {
+            return state.cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+        }
+
+        function getGrandTotal() {
+            return getTotal() * 1.15; // 15% VAT
+        }
+
+        function renderCart() {
+            const total = getTotal();
+            const grand = getGrandTotal();
+            const count = state.cart.reduce((s, c) => s + c.qty, 0);
+
+            cartTotalAmount.textContent = total.toFixed(2);
+            cartGrandTotal.textContent = grand.toFixed(2);
+            itemCount.textContent = count.toFixed(2);
+
+            if (state.cart.length === 0) {
+                cartList.innerHTML = `
+              <div class="cart-empty">
+                <i class="fas fa-box-open"></i>
+                No items added yet.<br />Select items from the list.
+              </div>
+            `;
+                return;
+            }
+
+            cartList.innerHTML = '';
+            state.cart.forEach((c, idx) => {
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+              <span class="ci-desc">${c.desc}</span>
+              <span class="ci-qty">${c.qty.toFixed(2)}</span>
+              <span class="ci-price">${(c.price * c.qty).toFixed(2)}</span>
+              <button class="ci-remove" data-idx="${idx}"><i class="fas fa-times"></i></button>
+            `;
+                div.querySelector('.ci-remove').addEventListener('click', () => {
+                    removeFromCart(idx);
+                });
+                cartList.appendChild(div);
+            });
+        }
+
+        // ============================================================
+        //  TOAST
+        // ============================================================
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' :
+                type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle';
+            toast.innerHTML = `<i class="fas ${icon}"></i> ${message}`;
+            toastContainer.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ============================================================
+        //  SUMMARY MODAL
+        // ============================================================
+        function openSummary() {
+            if (state.cart.length === 0) {
+                showToast('Cart is empty. Add items first.', 'warning');
+                return;
+            }
+            const total = getTotal();
+            const grand = getGrandTotal();
+            const vat = grand - total;
+
+            let html = `
+            <div style="margin-bottom:12px;font-weight:600;font-size:0.9rem;color:var(--text-muted);">
+              ${state.cart.reduce((s,c) => s + c.qty, 0).toFixed(2)} items total
+            </div>
+          `;
+            state.cart.forEach((c) => {
+                html += `
+              <div class="summary-item">
+                <span>${c.desc}</span>
+                <span>
+                  <span class="si-qty">${c.qty.toFixed(2)}</span> × ${c.price.toFixed(2)}
+                  = <strong>${(c.price * c.qty).toFixed(2)}</strong>
+                </span>
+              </div>
+            `;
+            });
+
+            modalBody.innerHTML = html;
+            modalTotal.textContent = total.toFixed(2);
+            modalVat.textContent = vat.toFixed(2);
+            modalGrand.textContent = grand.toFixed(2);
+            summaryModal.classList.add('open');
+        }
+
+        function closeSummary() {
+            summaryModal.classList.remove('open');
+        }
+
+        // ============================================================
+        //  EXPORT CSV
+        // ============================================================
+        function exportCSV() {
+            if (state.cart.length === 0) {
+                showToast('Cart is empty. Nothing to export.', 'warning');
+                return;
+            }
+            let csv = 'Description,Unit,Quantity,Unit Price (ETB),Total (ETB)\n';
+            state.cart.forEach((c) => {
+                csv +=
+                    `"${c.desc}",${c.unit},${c.qty.toFixed(2)},${c.price.toFixed(2)},${(c.price * c.qty).toFixed(2)}\n`;
+            });
+            const total = getTotal();
+            const grand = getGrandTotal();
+            csv += `\n"TOTAL DIRECT COST",,,,${total.toFixed(2)}\n`;
+            csv += `"VAT (15%)",,,,${(grand - total).toFixed(2)}\n`;
+            csv += `"GRAND TOTAL",,,,${grand.toFixed(2)}\n`;
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `BOQ_Estimate_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+            showToast('CSV exported successfully.', 'success');
+        }
+
+        // ============================================================
+        //  PRINT SUMMARY
+        // ============================================================
+        function printSummary() {
+            window.print();
+        }
+
+        // ============================================================
+        //  CONTACT MODAL
+        // ============================================================
+        function openContact() {
+            contactModal.classList.add('open');
+        }
+
+        function closeContact() {
+            contactModal.classList.remove('open');
+        }
+
+        // ============================================================
+        //  EVENT BINDINGS
+        // ============================================================
+        clearCartBtn.addEventListener('click', clearCart);
+        viewSummaryBtn.addEventListener('click', openSummary);
+        exportCSVBtn.addEventListener('click', exportCSV);
+        closeModalBtn.addEventListener('click', closeSummary);
+        closeModalX.addEventListener('click', closeSummary);
+        printSummaryBtn.addEventListener('click', printSummary);
+        contactTrigger.addEventListener('click', openContact);
+        closeContactModal.addEventListener('click', closeContact);
+
+        // Close modals on overlay click
+        summaryModal.addEventListener('click', (e) => {
+            if (e.target === summaryModal) closeSummary();
+        });
+        contactModal.addEventListener('click', (e) => {
+            if (e.target === contactModal) closeContact();
+        });
+
+        // ============================================================
+        //  KEYBOARD SHORTCUTS
+        // ============================================================
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeSummary();
+                closeContact();
+            }
+            if (e.key === 'p' && (e.ctrlKey || e.metaKey)) {
+                if (state.cart.length > 0) {
+                    e.preventDefault();
+                    openSummary();
+                }
+            }
+        });
+
+        // ============================================================
+        //  INIT
+        // ============================================================
+        renderSidebar();
+        renderItems();
+        renderCart();
+
+        // Show welcome toast
+        setTimeout(() => {
+            showToast('Welcome to EastEdge BoQ Calculator! Select items to begin.', 'info');
+        }, 500);
+
+        console.log('🏗️ EastEdge Engineering BoQ CALCULATOR');
+        console.log('📐 Designed & Developed by Eng. Edris Abdella');
+        console.log('📅 Prices based on August 2026');
+        console.log('📊 Total categories:', CATEGORIES.length);
+        console.log('📦 Total items:', CATEGORIES.reduce((s, c) => s + c.items.length, 0));
+    </script>
+
+</body>
+</html>
